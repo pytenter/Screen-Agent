@@ -1,0 +1,24 @@
+Commit: 79d8eefb466146cfc3db8b11522ce8bcfa5b5b24
+Environment: 3.12.15 Darwin arm64
+pydantic 2.14.1
+langgraph 0.6.11
+langchain-core 0.3.86
+fastapi 0.153.0
+pillow 13.0.0
+/tmp/screenagent-offline-env.xr8IFK/venv/lib/python3.12/site-packages/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+test_01_ask_and_handover_accept_valid_payloads (__main__.make_checks.<locals>.BackendChecks.test_01_ask_and_handover_accept_valid_payloads) ... ok
+test_02_missing_question_is_rejected (__main__.make_checks.<locals>.BackendChecks.test_02_missing_question_is_rejected) ... ok
+test_03_out_of_range_coordinate_is_rejected (__main__.make_checks.<locals>.BackendChecks.test_03_out_of_range_coordinate_is_rejected) ... ok
+test_04_additional_command_field_is_rejected (__main__.make_checks.<locals>.BackendChecks.test_04_additional_command_field_is_rejected) ... ok
+test_05_four_pointers_without_progress_block_next_tap_then_allow_ask (__main__.make_checks.<locals>.BackendChecks.test_05_four_pointers_without_progress_block_next_tap_then_allow_ask) ... ok
+test_06_progress_resets_no_progress_pointer_counter (__main__.make_checks.<locals>.BackendChecks.test_06_progress_resets_no_progress_pointer_counter) ... ok
+test_07_scanned_url_reaches_next_turn_with_unopened_flag (__main__.make_checks.<locals>.BackendChecks.test_07_scanned_url_reaches_next_turn_with_unopened_flag) ... ok
+test_08_user_answer_attaches_to_the_following_turn (__main__.make_checks.<locals>.BackendChecks.test_08_user_answer_attaches_to_the_following_turn) ... ok
+test_09_revision_discards_the_selected_suffix_and_inserts_new_request (__main__.make_checks.<locals>.BackendChecks.test_09_revision_discards_the_selected_suffix_and_inserts_new_request) ... ok
+test_10_archive_and_restore_recovers_the_latest_saved_turn (__main__.make_checks.<locals>.BackendChecks.test_10_archive_and_restore_recovers_the_latest_saved_turn) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.032s
+
+OK

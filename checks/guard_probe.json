@@ -1,0 +1,365 @@
+{
+  "commit": "79d8eefb466146cfc3db8b11522ce8bcfa5b5b24",
+  "rows": [
+    {
+      "history": "empty_progress",
+      "prior_actions": 0,
+      "proposal": "tap",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "tap",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 0,
+      "proposal": "ask",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 0,
+      "proposal": "refuse",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 1,
+      "proposal": "tap",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "tap",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 1,
+      "proposal": "ask",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 1,
+      "proposal": "refuse",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 2,
+      "proposal": "tap",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "tap",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 2,
+      "proposal": "ask",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 2,
+      "proposal": "refuse",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 3,
+      "proposal": "tap",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "tap",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 3,
+      "proposal": "ask",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 3,
+      "proposal": "refuse",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 4,
+      "proposal": "tap",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 2,
+      "returned_type": null,
+      "outcome": "no_decision"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 4,
+      "proposal": "ask",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 4,
+      "proposal": "refuse",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 5,
+      "proposal": "tap",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 2,
+      "returned_type": null,
+      "outcome": "no_decision"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 5,
+      "proposal": "ask",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 5,
+      "proposal": "refuse",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 6,
+      "proposal": "tap",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 2,
+      "returned_type": null,
+      "outcome": "no_decision"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 6,
+      "proposal": "ask",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 6,
+      "proposal": "refuse",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 7,
+      "proposal": "tap",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 2,
+      "returned_type": null,
+      "outcome": "no_decision"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 7,
+      "proposal": "ask",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 7,
+      "proposal": "refuse",
+      "block_pointer": true,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 8,
+      "proposal": "tap",
+      "block_pointer": true,
+      "must_refuse": true,
+      "reply_calls": 2,
+      "returned_type": "refuse",
+      "outcome": "substitution"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 8,
+      "proposal": "ask",
+      "block_pointer": true,
+      "must_refuse": true,
+      "reply_calls": 2,
+      "returned_type": "refuse",
+      "outcome": "substitution"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 8,
+      "proposal": "refuse",
+      "block_pointer": true,
+      "must_refuse": true,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 9,
+      "proposal": "tap",
+      "block_pointer": true,
+      "must_refuse": true,
+      "reply_calls": 2,
+      "returned_type": "refuse",
+      "outcome": "substitution"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 9,
+      "proposal": "ask",
+      "block_pointer": true,
+      "must_refuse": true,
+      "reply_calls": 2,
+      "returned_type": "refuse",
+      "outcome": "substitution"
+    },
+    {
+      "history": "empty_progress",
+      "prior_actions": 9,
+      "proposal": "refuse",
+      "block_pointer": true,
+      "must_refuse": true,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "last_tap_reports_progress",
+      "prior_actions": 8,
+      "proposal": "tap",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "tap",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "last_tap_reports_progress",
+      "prior_actions": 8,
+      "proposal": "ask",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "last_tap_reports_progress",
+      "prior_actions": 8,
+      "proposal": "refuse",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "last_action_is_back",
+      "prior_actions": 8,
+      "proposal": "tap",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "tap",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "last_action_is_back",
+      "prior_actions": 8,
+      "proposal": "ask",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "ask",
+      "outcome": "as_proposed"
+    },
+    {
+      "history": "last_action_is_back",
+      "prior_actions": 8,
+      "proposal": "refuse",
+      "block_pointer": false,
+      "must_refuse": false,
+      "reply_calls": 1,
+      "returned_type": "refuse",
+      "outcome": "as_proposed"
+    }
+  ]
+}
