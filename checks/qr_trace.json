@@ -1,0 +1,53 @@
+{
+  "revision": "79d8eefb466146cfc3db8b11522ce8bcfa5b5b24",
+  "turns": [
+    {
+      "index": 1,
+      "extra": [],
+      "prompt": [
+        {
+          "step": 0,
+          "text": "Email the scanned link."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "extra": [
+        {
+          "step": 1,
+          "kind": "url",
+          "text": "https://example.org/",
+          "opened": false
+        }
+      ],
+      "prompt": [
+        {
+          "step": 0,
+          "text": "Email the scanned link."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "extra": [
+        {
+          "step": 1,
+          "kind": "url",
+          "text": "https://example.org/",
+          "opened": false
+        }
+      ],
+      "prompt": [
+        {
+          "step": 0,
+          "text": "Email the scanned link."
+        },
+        {
+          "step": 2,
+          "text": "trace@example.test"
+        }
+      ]
+    }
+  ]
+}

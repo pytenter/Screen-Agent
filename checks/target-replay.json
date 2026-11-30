@@ -1,0 +1,668 @@
+{
+  "revision": "0adb853356d291ce099c5bfc77b0983943e4c7f5",
+  "canvas_pixels": [
+    609,
+    1280
+  ],
+  "center": [
+    567,
+    927
+  ],
+  "tap_grid": [
+    {
+      "offset": [
+        -100,
+        -25
+      ],
+      "input": {
+        "type": "tap",
+        "x": 467,
+        "y": 902
+      },
+      "output": {
+        "type": "tap",
+        "x": 467,
+        "y": 902
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -81,
+        -25
+      ],
+      "input": {
+        "type": "tap",
+        "x": 486,
+        "y": 902
+      },
+      "output": {
+        "type": "tap",
+        "x": 486,
+        "y": 902
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -80,
+        -25
+      ],
+      "input": {
+        "type": "tap",
+        "x": 487,
+        "y": 902
+      },
+      "output": {
+        "type": "tap",
+        "x": 487,
+        "y": 902
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -40,
+        -25
+      ],
+      "input": {
+        "type": "tap",
+        "x": 527,
+        "y": 902
+      },
+      "output": {
+        "type": "tap",
+        "x": 527,
+        "y": 902
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        0,
+        -25
+      ],
+      "input": {
+        "type": "tap",
+        "x": 567,
+        "y": 902
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 902
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        40,
+        -25
+      ],
+      "input": {
+        "type": "tap",
+        "x": 607,
+        "y": 902
+      },
+      "output": {
+        "type": "tap",
+        "x": 607,
+        "y": 902
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -100,
+        -24
+      ],
+      "input": {
+        "type": "tap",
+        "x": 467,
+        "y": 903
+      },
+      "output": {
+        "type": "tap",
+        "x": 467,
+        "y": 903
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -81,
+        -24
+      ],
+      "input": {
+        "type": "tap",
+        "x": 486,
+        "y": 903
+      },
+      "output": {
+        "type": "tap",
+        "x": 486,
+        "y": 903
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -80,
+        -24
+      ],
+      "input": {
+        "type": "tap",
+        "x": 487,
+        "y": 903
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -40,
+        -24
+      ],
+      "input": {
+        "type": "tap",
+        "x": 527,
+        "y": 903
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        0,
+        -24
+      ],
+      "input": {
+        "type": "tap",
+        "x": 567,
+        "y": 903
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        40,
+        -24
+      ],
+      "input": {
+        "type": "tap",
+        "x": 607,
+        "y": 903
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -100,
+        0
+      ],
+      "input": {
+        "type": "tap",
+        "x": 467,
+        "y": 927
+      },
+      "output": {
+        "type": "tap",
+        "x": 467,
+        "y": 927
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -81,
+        0
+      ],
+      "input": {
+        "type": "tap",
+        "x": 486,
+        "y": 927
+      },
+      "output": {
+        "type": "tap",
+        "x": 486,
+        "y": 927
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -80,
+        0
+      ],
+      "input": {
+        "type": "tap",
+        "x": 487,
+        "y": 927
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -40,
+        0
+      ],
+      "input": {
+        "type": "tap",
+        "x": 527,
+        "y": 927
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        0,
+        0
+      ],
+      "input": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "center"
+    },
+    {
+      "offset": [
+        40,
+        0
+      ],
+      "input": {
+        "type": "tap",
+        "x": 607,
+        "y": 927
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -100,
+        60
+      ],
+      "input": {
+        "type": "tap",
+        "x": 467,
+        "y": 987
+      },
+      "output": {
+        "type": "tap",
+        "x": 467,
+        "y": 987
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -81,
+        60
+      ],
+      "input": {
+        "type": "tap",
+        "x": 486,
+        "y": 987
+      },
+      "output": {
+        "type": "tap",
+        "x": 486,
+        "y": 987
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -80,
+        60
+      ],
+      "input": {
+        "type": "tap",
+        "x": 487,
+        "y": 987
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -40,
+        60
+      ],
+      "input": {
+        "type": "tap",
+        "x": 527,
+        "y": 987
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        0,
+        60
+      ],
+      "input": {
+        "type": "tap",
+        "x": 567,
+        "y": 987
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        40,
+        60
+      ],
+      "input": {
+        "type": "tap",
+        "x": 607,
+        "y": 987
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -100,
+        120
+      ],
+      "input": {
+        "type": "tap",
+        "x": 467,
+        "y": 1047
+      },
+      "output": {
+        "type": "tap",
+        "x": 467,
+        "y": 1047
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -81,
+        120
+      ],
+      "input": {
+        "type": "tap",
+        "x": 486,
+        "y": 1047
+      },
+      "output": {
+        "type": "tap",
+        "x": 486,
+        "y": 1047
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -80,
+        120
+      ],
+      "input": {
+        "type": "tap",
+        "x": 487,
+        "y": 1047
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -40,
+        120
+      ],
+      "input": {
+        "type": "tap",
+        "x": 527,
+        "y": 1047
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        0,
+        120
+      ],
+      "input": {
+        "type": "tap",
+        "x": 567,
+        "y": 1047
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        40,
+        120
+      ],
+      "input": {
+        "type": "tap",
+        "x": 607,
+        "y": 1047
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 927
+      },
+      "outcome": "moved"
+    },
+    {
+      "offset": [
+        -100,
+        121
+      ],
+      "input": {
+        "type": "tap",
+        "x": 467,
+        "y": 1048
+      },
+      "output": {
+        "type": "tap",
+        "x": 467,
+        "y": 1048
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -81,
+        121
+      ],
+      "input": {
+        "type": "tap",
+        "x": 486,
+        "y": 1048
+      },
+      "output": {
+        "type": "tap",
+        "x": 486,
+        "y": 1048
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -80,
+        121
+      ],
+      "input": {
+        "type": "tap",
+        "x": 487,
+        "y": 1048
+      },
+      "output": {
+        "type": "tap",
+        "x": 487,
+        "y": 1048
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        -40,
+        121
+      ],
+      "input": {
+        "type": "tap",
+        "x": 527,
+        "y": 1048
+      },
+      "output": {
+        "type": "tap",
+        "x": 527,
+        "y": 1048
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        0,
+        121
+      ],
+      "input": {
+        "type": "tap",
+        "x": 567,
+        "y": 1048
+      },
+      "output": {
+        "type": "tap",
+        "x": 567,
+        "y": 1048
+      },
+      "outcome": "unchanged"
+    },
+    {
+      "offset": [
+        40,
+        121
+      ],
+      "input": {
+        "type": "tap",
+        "x": 607,
+        "y": 1048
+      },
+      "output": {
+        "type": "tap",
+        "x": 607,
+        "y": 1048
+      },
+      "outcome": "unchanged"
+    }
+  ],
+  "separate_controls": [
+    {
+      "input": {
+        "type": "long_press",
+        "x": 572,
+        "y": 970
+      },
+      "output": {
+        "type": "long_press",
+        "x": 567,
+        "y": 927
+      }
+    },
+    {
+      "input": {
+        "type": "swipe",
+        "x1": 572,
+        "y1": 970,
+        "x2": 540,
+        "y2": 955
+      },
+      "output": {
+        "type": "swipe",
+        "x1": 572,
+        "y1": 970,
+        "x2": 540,
+        "y2": 955
+      }
+    },
+    {
+      "input": {
+        "type": "tap",
+        "x": 572,
+        "y": 970
+      },
+      "detected_centers": [],
+      "output": {
+        "type": "tap",
+        "x": 572,
+        "y": 970
+      }
+    }
+  ]
+}

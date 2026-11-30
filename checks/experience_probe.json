@@ -1,0 +1,88 @@
+{
+  "revision": "0adb853356d291ce099c5bfc77b0983943e4c7f5",
+  "module": "backend/models/deepseek3/experience.py",
+  "inputs": {
+    "S": [
+      "本机情况",
+      "显示大小可以通过设置搜索找到。"
+    ],
+    "L": [
+      "操作经验",
+      "先滚动搜索结果列表，再点目标条目。"
+    ],
+    "N": [
+      "操作经验",
+      "导航开始后查看转向箭头。"
+    ]
+  },
+  "queries": {
+    "settings": "通过设置搜索调整显示大小",
+    "navigation": "导航转向箭头",
+    "qr": "扫描二维码"
+  },
+  "flagged_rank": 2,
+  "timeline": [
+    {
+      "step": "write",
+      "returned": null,
+      "counts": {
+        "S": 0,
+        "L": 0,
+        "N": 0
+      }
+    },
+    {
+      "step": "settings",
+      "returned": [
+        "S",
+        "L"
+      ],
+      "counts": {
+        "S": 1,
+        "L": 1,
+        "N": 0
+      }
+    },
+    {
+      "step": "flag_second",
+      "returned": null,
+      "counts": {
+        "S": 1,
+        "L": -1,
+        "N": 0
+      }
+    },
+    {
+      "step": "reopen_repeat",
+      "returned": [
+        "S",
+        "L"
+      ],
+      "counts": {
+        "S": 2,
+        "L": 0,
+        "N": 0
+      }
+    },
+    {
+      "step": "navigation",
+      "returned": [
+        "N"
+      ],
+      "counts": {
+        "S": 2,
+        "L": 0,
+        "N": 1
+      }
+    },
+    {
+      "step": "qr",
+      "returned": [],
+      "counts": {
+        "S": 2,
+        "L": 0,
+        "N": 1
+      }
+    }
+  ]
+}
