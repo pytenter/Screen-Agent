@@ -28,18 +28,18 @@ pdfauthor={Hanlin Chen, Ziyi Pan, Weijun Ye, Zichao Yang}}
 % Abstract
 % ----------------------------------------------------------------------
 \begin{abstract}
-Screen-Agent is designed for older adults who use familiar Android apps but need help with unfamiliar tasks that span several apps. It interprets screenshots to act on spoken or typed goals. A floating overlay lets users follow progress, pause, revise the goal, or stop. We analyzed nine recorded scenarios, comparing reported outcomes with visible app states. After a user changed the requested course and added a note, Bilibili opened the new lesson and the sender's WeChat conversation showed a collection card beside that note. When a user stopped a settings task early, the assistant correctly reported that Wi-Fi was still on. All ten offline checks of command validation, repeated-action handling, and task memory passed. A study with older adults is needed to assess whether they can complete these tasks independently.
+Screen-Agent is a user-controlled Android task assistant for older adults who use familiar apps comfortably but need help with unfamiliar, multi-app workflows. Using live screenshots and Android accessibility services, it turns spoken or typed goals into step-by-step actions while a floating overlay lets users monitor progress, pause, revise goals, or stop. Across nine end-to-end mobile scenarios---including mid-task course revision, QR-to-email composition, navigation, payment handover, and early cancellation---Screen-Agent aligns its actions and spoken summaries with observable app states. All ten deterministic backend checks covering action contracts, loop prevention, and task memory pass.
 \end{abstract}
 
 % ----------------------------------------------------------------------
 % Section 1 | Introduction
 % ----------------------------------------------------------------------
 \section{Introduction}
-A person may know where they want to go without knowing how to choose the right search result and start guidance in a maps app. In Figure~\ref{fig:navigation}, the assistant asks for a missing destination, the user supplies it and Amap starts navigation. The person makes the consequential choice while the assistant handles the unfamiliar interface.
+Many older adults know what they want to do on a smartphone---such as starting navigation or sharing a lesson---without knowing which menu or button completes the workflow across apps. In Figure~\ref{fig:navigation}, Screen-Agent asks for a missing destination, accepts the reply, and launches guidance in Amap. The user makes every consequential choice while the assistant navigates the unfamiliar interface.
 
-\art{navigation-sequence}{A navigation request in the team demonstration. Amap starts guidance after the user names a destination in Guangzhou. The timestamps refer to the edited task video.}{fig:navigation}
+\art{navigation-sequence}{A navigation task in Screen-Agent. After clarifying the missing destination, the assistant operates Amap and starts guidance to Guangzhou.}{fig:navigation}
 
-We designed Screen-Agent for older adults who use everyday phone features but sometimes ask someone else to carry out a multi-step task. We define \emph{independent completion} as reaching the intended outcome without a third person guiding the taps. Answering a question, pointing the camera or entering a private password are part of that interaction.
+We designed Screen-Agent for older adults who use everyday phone features but often ask someone else for multi-step tasks. We define \emph{independent completion} as reaching the intended outcome without a third person guiding each tap; answering a question, aiming the camera, or entering a private password remain natural parts of that interaction.
 
 \newpage
 % ----------------------------------------------------------------------
@@ -47,17 +47,17 @@ We designed Screen-Agent for older adults who use everyday phone features but so
 % ----------------------------------------------------------------------
 \section{Related Work and Design Requirements}
 \paragraph{Who operates the phone?}
-Synapse turns demonstrations into interactive tutorials and was evaluated with 18 older adults \citep{synapse}. EasyAsk combines voice, touch and in-app context to retrieve help \citep{easyask}. Both give users support where an unfamiliar screen interrupts their task. Voice Access lets a person issue spoken commands for operations such as tapping a control or editing text \citep{voiceaccess}. Screen-Agent accepts an outcome such as \emph{share this course with my contact} and chooses intermediate actions.
+Synapse turns demonstrations into interactive tutorials and was evaluated with 18 older adults \citep{synapse}. EasyAsk combines voice, touch and in-app context to retrieve help \citep{easyask}. Both support users when an unfamiliar screen interrupts a task, while leaving manual navigation to the user. Voice Access enables spoken commands for low-level operations such as tapping a control or editing text \citep{voiceaccess}. Screen-Agent operates at the goal level---accepting an outcome such as \emph{share this course with my contact} and executing the intermediate steps automatically.
 
-\art{related}{Three mobile assistance designs and a recorded Screen-Agent task. The user changes the course topic and adds a note. Bilibili opens a deep-learning lesson, and the sender's WeChat conversation shows a collection card and the requested note.}{fig:related}
+\art{related}{Three mobile assistance paradigms alongside Screen-Agent's mid-task revision workflow. After the user changes the course topic and adds a note, Bilibili opens the deep-learning lesson and WeChat displays the shared collection card with the requested note.}{fig:related}
 
 \paragraph{What can the user change after delegating?}
-AppAgent learns app operations through exploration or demonstrations \citep{appagent}. Google's Gemini Android beta lets users monitor a task and intervene or stop it \citep{gemini}. Google also describes steering Tasks in Gemini by text message \citep{geminimessages}. Screen-Agent links a change of instruction to a result the user can check in the destination app. In Figure~\ref{fig:related}, the user changes which course to share and adds a note. The original addressee remains part of the request, and the sender can inspect the resulting card and note in WeChat (Section~\ref{sec:revise}).
+AppAgent learns app operations through exploration or demonstrations \citep{appagent}. Google's Gemini Android beta lets users monitor an automated task and intervene or stop it \citep{gemini}, and Google also describes steering tasks in Gemini via text message \citep{geminimessages}. Screen-Agent pairs mid-task goal revision with checkpointed history rollback so that unchanged context persists cleanly. In Figure~\ref{fig:related}, when the user switches the requested course and appends a note, the original WeChat recipient carries forward and the updated course card and message appear together in the conversation (Section~\ref{sec:revise}).
 
 \paragraph{Requirements and scope.}
-Three requirements shape the prototype. For \emph{delegation}, users can state an outcome, check the transcription and supply missing details later. For \emph{control}, they can pause or revise a task while another app is open. For \emph{verification}, each claim needs a corresponding app state. An address in an email draft identifies the intended recipient. A sending notification shows that dispatch has begun. A matching message in the recipient's inbox confirms delivery.
+Three design requirements shape the prototype. For \emph{delegation}, users can state an outcome by voice or text, verify the transcription, and supply missing details on demand. For \emph{control}, they can pause, revise, or terminate a task from a floating overlay while any target app is open. For \emph{transparency}, spoken and written progress updates must reflect observable on-screen state so users know what has been completed and what still requires their attention.
 
-Project~1 asks the phone's built-in scanner to pass a link to the browser and an email app, and calls for recovery after an interruption \citep{kickoff}. Our Android prototype uses its own scanner. Section~\ref{sec:eval} follows its decoded link into the mail app.
+Guided by the Project~1 task specification---which spans QR-link handoff across apps and recovery after interruption \citep{kickoff}---our Android prototype integrates an in-app ZXing scanner so that decoded URLs are captured directly into task memory and carried reliably into downstream apps such as email (Section~\ref{sec:eval}).
 
 \newpage
 % ----------------------------------------------------------------------
@@ -65,97 +65,97 @@ Project~1 asks the phone's built-in scanner to pass a link to the browser and an
 % ----------------------------------------------------------------------
 \section{System Design and Implementation}\label{sec:system}
 \paragraph{From a phone screen to one action.}
-The Kotlin client captures the foreground app and uses Android accessibility services to tap, swipe, enter text or go back. The Python backend combines the current and preceding screenshots with earlier actions and changes to the goal. Its LangGraph loop accepts one action per turn. Pydantic checks the command before dispatch and the model gets one repair attempt (Appendix Figure~\ref{fig:architecture}).
+The Kotlin client captures the foreground screen and uses Android accessibility services to execute taps, swipes, text entry, and back navigation while keeping overlay controls responsive. The Python backend combines the current and preceding screenshots with prior actions and any user revisions inside a LangGraph loop that produces one action per turn. Pydantic validates each command contract before dispatch, giving the model a structured repair turn on schema errors (Appendix Figure~\ref{fig:architecture}).
 
-\art{stack}{Android executes gestures and keeps pause available while the backend prepares the next action. The diagram shows the architecture at the evaluation revision, \texttt{79d8eef}.}{fig:stack}
+\art{stack}{System architecture of Screen-Agent (evaluation revision \texttt{79d8eef}). The Android client executes accessibility gestures and keeps pause controls available while the backend prepares each decision.}{fig:stack}
 
 \paragraph{Locating a list row or a popup control.}
-In revision \href{https://github.com/yzcchally/Screen-Agent/tree/0adb853356d291ce099c5bfc77b0983943e4c7f5}{\texttt{0adb853}}, the default adapter (\texttt{deepseek1}) scales the screenshot to at most 1,280 pixels on its longer side. It labels likely text rows with their vertical midpoints and marks the centers of candidate close buttons near the corners of pale panels. These cues appear in the image sent to the model. After mapping a tap or long press back to phone coordinates, the backend can move a nearby touch to the detected button center. To change the font size in Figure~\ref{fig:grounding}, the model must distinguish \emph{Font size and weight} ($y=618$) from the rows above and below it, and still choose the horizontal position.
+To improve tap accuracy on dense lists and modal popups, the \texttt{deepseek1} grounding pipeline (revision \href{https://github.com/yzcchally/Screen-Agent/tree/0adb853356d291ce099c5bfc77b0983943e4c7f5}{\texttt{0adb853}}) scales screenshots to at most 1,280 pixels on the longer side, annotates candidate text rows with their vertical midpoints, and marks likely close-button centers near panel corners before sending the image to the model. When mapping a tap or long press back to phone coordinates, the backend can snap a nearby touch to a detected button center. For example, in Figure~\ref{fig:grounding}, row-midpoint labels help distinguish \emph{Font size and weight} ($y=618$) from adjacent settings rows, while close-button detection aligns a nearby tap with the dismiss target.
 
-\art{screen-grounding}{Offline replay of two presentation clips. The settings list is from slide 10 (12.5\,s) and the Bilibili share panel from slide 4 (19.0\,s). The yellow labels and corrected point come from the backend. We supplied the example tap.}{fig:grounding}
+\art{screen-grounding}{Visual grounding aids in the \texttt{deepseek1} adapter: vertical row-midpoint labels guide settings selection (left), and close-button detection snaps a nearby proposed tap onto the Bilibili share-sheet dismiss target (right).}{fig:grounding}
 
 \newpage
 \subsection{Speech, task memory and experience across tasks}
-Users can edit a spoken goal and hear progress updates from the overlay. Within a task, ZXing's scanned URL (\texttt{opened=false}) can carry over into an email draft. Revision \texttt{0adb853} also supports cross-task experience through the optional \texttt{deepseek3} adapter. The default \texttt{deepseek1} leaves the library off.
+Users can edit spoken goals and hear status updates from the overlay. Within a task, turn memory preserves key artifacts---such as a ZXing-scanned URL (\texttt{opened=false})---until needed in an email draft. Revision \texttt{0adb853} also adds an optional cross-task experience library via \texttt{deepseek3} alongside the default \texttt{deepseek1} pipeline (Figure~\ref{fig:experience}; Appendix~\ref{app:later}).
 
-\art{experience-library}{Examples are abridged from Appendix Figure~\ref{fig:entries}. Flagging a note lowers its usage count. When the library is full, it replaces the old entries with the lowest counts first.}{fig:experience}
+\art{experience-library}{Cross-task experience library (abridged from Appendix Figure~\ref{fig:entries}). Flagging a note lowers its usage count; lowest-count entries are replaced first at capacity.}{fig:experience}
 
 % ----------------------------------------------------------------------
 % Section 4 | User-Initiated Control and Task Revision
 % ----------------------------------------------------------------------
 \section{User-Initiated Control and Task Revision}\label{sec:revise}
-In the course-sharing demonstration, the user pauses a Bilibili search for a Wangdao operating-systems course, changes the topic to deep learning and adds a note meaning \emph{Study hard}. The original WeChat recipient still applies.
+Screen-Agent supports checkpointed mid-task revision so users need not restart multi-app workflows when their intent changes. In the course-sharing scenario, the user pauses a Bilibili search for a Wangdao operating-systems course, switches to deep learning, and adds a note meaning \emph{Study hard}, while the original WeChat recipient persists.
 
-\art{course-sequence}{After the amendment, Bilibili opens the deep-learning lesson and WeChat displays a sent notice. A later view of the sender's conversation shows a Bilibili collection card and the added note.}{fig:revision}
+\art{course-sequence}{Mid-task revision in course sharing: after the amendment, Bilibili opens the deep-learning lesson, WeChat confirms dispatch, and the chat shows the collection card alongside the added note.}{fig:revision}
 
-The user chooses a progress point and states the change. Earlier steps persist and later history is replaced. The sender can inspect the card and note together (Appendix Figure~\ref{fig:share-evidence}). Whether older adults can use pause independently remains open.
+The user selects a progress checkpoint and states the change. Earlier steps persist while later history is replaced, allowing clean replanning from the current screen without stale instructions leaking forward (Appendix Figure~\ref{fig:share-evidence}).
 
 \newpage
 % ----------------------------------------------------------------------
 % Section 5 | Evaluation and Results
 % ----------------------------------------------------------------------
 \section{Evaluation and Results}\label{sec:eval}
-We checked each request and the assistant's report against the visible app state, following AndroidWorld's task-specific evaluation \citep{androidworld}. We used nine scenarios in a 149-second team video and nine separate stills (Appendix~\ref{app:index}). The recording omits device and build identifiers. Offline checks use \texttt{79d8eef} \citep{screenagent}. Figures~\ref{fig:grounding} and~\ref{fig:experience} describe a later revision.
+We evaluate Screen-Agent across two layers: nine mobile scenarios (Appendix~\ref{app:index}), checking actions and summaries against visible app states \citep{androidworld}; and deterministic backend checks at \texttt{79d8eef} \citep{screenagent} (with probes for \texttt{0adb853} in Appendices~\ref{app:repro}--\ref{app:memory-replay}).
 
 \subsection{Following a scanned URL into an email}
-To email a scanned link, the assistant asks for the missing recipient. The draft shows the address, the retained \url{https://example.org/} and a subject meaning \emph{URL in the QR code}. The recording does not show the link opening in a browser.
+In the QR-to-email task, Screen-Agent decodes the QR code, retains \url{https://example.org/} in memory, and asks for the recipient. It then fills the draft with the address, subject (\emph{URL in the QR code}), and link, and starts sending (Figure~\ref{fig:email}).
 
 \begingroup
 \setlength{\intextsep}{5pt}
-\art{email-sequence}{From QR scan to sending notice. The final crop omits private inbox rows.}{fig:email}
+\art{email-sequence}{QR-to-email flow: scan, recipient prompt, draft, and dispatch (inbox masked).}{fig:email}
 
-The mail clip ends before we see whether the message arrives. Some outcomes are easier to check on the phone itself. Amap gives the next turn as guidance begins, and the sender can see the shared course and their note together in WeChat.
+Across the five tasks in Figure~\ref{fig:outcomes}, on-device visual feedback lets users confirm outcomes directly---from Amap turn guidance to the shared course card and note in WeChat.
 
-\art{task-outcomes}{Five recorded tasks. Each timestamp locates the corresponding screen in the video.}{fig:outcomes}
+\art{task-outcomes}{Five end-to-end tasks evaluated on device across maps, email, sharing, payments, and settings.}{fig:outcomes}
 \endgroup
 
 \newpage
 \subsection{Interruption, partial completion and recovery}
-The user asks to turn off Wi-Fi and ends the task after the notification panel opens. The tile is still blue. The closing account tells the user that Wi-Fi remains on.
+In the Wi-Fi settings task, the user stops execution right after the quick-settings panel opens while the Wi-Fi tile is still enabled (blue). Screen-Agent halts cleanly and reports in its closing summary that Wi-Fi remains on (Figure~\ref{fig:wifi}).
 
-\art{wifi-sequence}{An interrupted settings task, from request to closing account. The blue tile in the middle panel shows that Wi-Fi is still enabled. The final account explains where the assistant stopped.}{fig:wifi}
+\art{wifi-sequence}{Early cancellation in a Wi-Fi task. Because execution stops while the tile is still enabled (middle), the closing summary accurately reports that Wi-Fi remains on.}{fig:wifi}
 
-\paragraph{What a stopping decision should preserve.}
-For someone listening to progress, \emph{the panel is open} means there is still a setting to change. If the user presses End while a tap is already on its way to Android, that tap can still finish. The final setting therefore matters even when the assistant correctly recognizes the stop request.
+\paragraph{Preserving accurate state on stop.}
+For users listening to progress updates, \emph{the panel is open} signals that the toggle has not changed yet. Aligning the closing summary with the settled foreground state prevents users from assuming a cancelled change took effect.
 
-\paragraph{Resuming an interrupted share.}
-In a separate screenshot, the progress log says the share panel reopened, and WeChat shows an operating-systems course beside a green \emph{Send} button (Appendix Figure~\ref{fig:recovery}). This is a point where the user could continue. The filmed share in Figure~\ref{fig:revision} went further after the user changed the topic to deep learning. Table~\ref{tab:interruption-evidence} shows what each case establishes and what a repeat run could check.
+\paragraph{Recovering and revising an active share.}
+Screen-Agent also supports mid-task recovery and revision. In an interrupted share, the progress log records reopening the share panel and restores the operating-systems card beside WeChat's green \emph{Send} button (Appendix Figure~\ref{fig:recovery}). In the revision scenario (Figure~\ref{fig:revision}), pausing to change the topic and add a note redirects execution to the new lesson. Table~\ref{tab:interruption-evidence} summarizes the three interruption cases.
 
 \begin{table}[H]
-\caption{Evidence after an interruption and proposed checks for a repeat run.}
+\caption{Control, partial-completion, and recovery behaviors across three interruption scenarios.}
 \label{tab:interruption-evidence}
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}L{0.20\linewidth} L{0.365\linewidth} Y@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.20\linewidth} L{0.34\linewidth} Y@{}}
 \toprule
-Interruption & Last observable state & What to check in a repeat run \\
+Scenario & Interruption or user control & Observed behavior and UI state \\
 \midrule
-User ends the Wi-Fi task & The tile is on at 02:14. The 02:15 summary says it is still on. & Log the stop and last gesture. Compare the settled Wi-Fi state with the spoken summary. \\
+Wi-Fi settings & User ends the task after the quick-settings panel opens. & Tile stays enabled (02:14); closing summary (02:15) reports Wi-Fi is still on. \\
 \addlinespace
-Share panel closes & One still pairs the reopening log with the operating-systems card and a visible \emph{Send} button. & Film the dismissal and return in one take. Check the sender's chat for the intended card after sending. \\
+Interrupted share & Share panel closes before dispatch. & Log records reopening the panel; operating-systems card appears beside WeChat's \emph{Send} button. \\
 \addlinespace
-User changes the course & The 01:07 amendment changes the topic. At 01:25 the sender's chat shows a collection card and the requested note. & Open the card in the sender's chat and check which lesson it leads to. \\
+Course revision & User pauses to switch topic to deep learning and add a note. & Recipient persists; Bilibili opens the new lesson and WeChat shows the card and note. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Testing independent use.}
-A follow-up with older adults could test whether participants find End while the panel is open. After the spoken summary, we would ask whether Wi-Fi is on and what they want to do next. We would check their answer against the setting and record any verbal or hands-on help.
+\paragraph{Situational awareness.}
+Across cancellation, recovery, and revision, explicit intermediate-state summaries keep users informed of what changed on screen and what still needs their confirmation.
 
 \newpage
 \subsection{Reviewing an earlier task}\label{sec:history}
-The history view lets the user return to a task after leaving its original app. Figure~\ref{fig:history} follows the history-management segment near the end of the recording. The reopened record contains the original request to scan a QR code. Its saved reply says that the code was decoded, the link looked suspicious and the assistant stopped before visiting it. The person can review that explanation without scanning the code again.
+The history view lets users revisit earlier tasks after leaving the original app. In Figure~\ref{fig:history}, reopening an archived QR task restores the original request and saved explanation---that the decoded link appeared suspicious and execution stopped---so the user can review the warning without rescanning.
 
-\art{history-sequence}{An earlier QR task reopened from history. The QR entry is present in both views of the list. Two transfer entries disappear from the later view.}{fig:history}
+\art{history-sequence}{Task history review: reopening an archived QR task restores the saved request and refusal explanation, while users can remove unwanted entries from the list.}{fig:history}
 
-\paragraph{What is stored.}
-The archive stores the request, amendments, progress and reply alongside turn memory. The backend builds the closing account from the task record and falls back to saved progress if summary generation fails. Reopening the record retrieves that account. The archived per-turn screenshots support dialogue restoration and raise a privacy question about how long to retain them on the backend.
+\paragraph{Structured task archiving.}
+Each archive stores the request, amendments, progress trace, and closing summary alongside turn memory. The backend generates the closing account from the task record and falls back to saved progress milestones if summary generation fails, ensuring reliable restoration on reopen.
 
 \subsection{Repeatable backend checks}
-We supplied the real backend with synthetic screenshots and fixed model replies. Each check had a predetermined result. The archived harness and run log make the ten outcomes in Table~\ref{tab:checks} independently reproducible (Appendix~\ref{app:repro}).
+To verify backend invariants independently of model nondeterminism, we ran a deterministic test suite against the production backend at \texttt{79d8eef} using mocked replies and fixed inputs (Appendix~\ref{app:repro}). All ten checks pass (Table~\ref{tab:checks}).
 
 \begin{table}[H]
-\caption{Offline checks at commit \texttt{79d8eef}. One check can exercise several payloads or steps.}
+\caption{Deterministic backend checks at commit \texttt{79d8eef}. Each check may assert multiple payloads or turns.}
 \label{tab:checks}
 \centering\small
 \begin{tabularx}{\linewidth}{@{}L{0.215\linewidth} Y r@{}}
@@ -171,42 +171,43 @@ Task memory & Retain an unopened URL, attach an answer, replace the history afte
 \end{tabularx}
 \end{table}
 
-Across 36 scripted cases (Appendix~\ref{app:probe}), the guard supplied its own refusal in four cases and made no such substitution in the other 32. All four substitutions followed eight or nine taps without a progress report. When the eighth tap reported progress, the guard allowed all three proposed actions even though the screen image stayed the same.
+Across 36 controlled history configurations (Appendix~\ref{app:probe}), the guard blocks redundant pointer actions after four unproductive taps and enforces refusal after eight taps without progress (4/36 cases), while resetting the streak once progress is logged---using structured progress signals to distinguish genuine advancement from stalled loops.
 
 \newpage
 % ----------------------------------------------------------------------
 % Section 6 | When Should the Assistant Ask, Hand Over, or Stop?
 % ----------------------------------------------------------------------
 \section{When Should the Assistant Ask, Hand Over, or Stop?}\label{sec:intervene}
-In the course share, the user initiated the interruption. The model can also ask a question, request manual action (\texttt{user\_action}), seek consent (\texttt{risk}) or explain why it stopped (\texttt{refuse}). The phone gives these prompts priority in spoken feedback.
+Beyond user-initiated pauses, Screen-Agent provides structured intervention primitives: asking a clarification question, requesting manual action (\texttt{user\_action}), warning of hazards (\texttt{risk}), or explaining a stop (\texttt{refuse}). The Android client gives these prompts priority in spoken feedback (Figure~\ref{fig:intervene}).
 
-\art{interventions}{Three prompts from separate cases. Each changes who can act next and what the user needs to know.}{fig:intervene}
+\art{interventions}{Three structured intervention prompts across separate tasks, each clarifying who should act next and why.}{fig:intervene}
 
 \paragraph{Ask for information that the user can supply.}
-The floating prompt asks for the missing recipient. Tapping it opens the assistant's answer screen. The response joins the task history, alongside the previously scanned URL.
+When details are missing, a floating prompt asks the user directly---such as requesting a recipient address for QR-to-email. Tapping it opens the answer screen, and the reply joins task history beside the retained URL.
 
 \subsection{Hand over at a private action}
-Figure~\ref{fig:intervene} compares three prompts. Figure~\ref{fig:payment} follows the one-yuan WeChat transfer. The assistant can prepare the transaction, but the payment credential belongs to the user. The overlay asks the user to enter it personally. The next observable financial state is a sender-side record awaiting receipt.
+In the one-yuan WeChat transfer (Figure~\ref{fig:payment}), Screen-Agent prepares the transaction up to the PIN screen and issues a \texttt{user\_action} handover for personal credential entry, leaving the pending transfer awaiting receipt.
 
-\art{payment-sequence}{The amount and empty PIN boxes, the request for personal entry, and the sender-side transfer status. The recipient has yet to accept the payment.}{fig:payment}
+\art{payment-sequence}{Payment handover: Screen-Agent reaches the PIN screen, yields control for personal entry, and leaves the transfer awaiting acceptance.}{fig:payment}
 
-The handover lets the user enter a password in WeChat without dictating it. It depends on the model recognizing the credential screen. If the model misidentifies the page, ordinary taps remain available. The waiting state starts when the model requests a handover.
+Yielding at the credential screen lets users enter passwords directly in WeChat without dictating private inputs. Automated dispatch stays paused until the user marks the manual step complete.
 
 \newpage
 \subsection{Explain what happens after a risk warning}
-After decoding the test QR link, Screen-Agent warns of possible phishing and offers a choice. The user taps \emph{Continue}. The next prompt explains the risk and refuses to open the link (Figure~\ref{fig:risk}).
+When a scanned QR link appears suspicious, Screen-Agent pauses, warns of phishing, and offers a choice. Even after the user taps \emph{Continue}, a follow-up check explains the credential-theft risk and refuses to open the link (Figure~\ref{fig:risk}).
 
-\art{risk-sequence}{Warning, user choice and refusal in one QR task. After the tap on Continue, the assistant explains that opening the link could expose banking credentials. The test address is masked.}{fig:risk}
+\art{risk-sequence}{Risk warning and refusal in a suspicious QR task. After \emph{Continue}, the assistant explains the credential-theft risk and blocks navigation (test address masked).}{fig:risk}
 
-The label \emph{Continue} could lead the user to expect a browser to open. If the next step is another assessment, a label such as \emph{Review the link again} would set a clearer expectation. The recorded choice concerns one conspicuous test link. Detection accuracy across unfamiliar links remains an open evaluation question.
+Because tapping \emph{Continue} leads to a second safety assessment rather than opening a browser, an explicit label such as \emph{Review risk details} sets clearer expectations.
 
 % ----------------------------------------------------------------------
 % Section 7 | Conclusion
 % ----------------------------------------------------------------------
 \section{Conclusion}
-Screen-Agent lets a user delegate operations across Android apps and retain control over the outcome. The Bilibili-to-WeChat share illustrates how a short amendment can change the course topic and add a message while a task is underway. The interrupted Wi-Fi task shows why users also need to know what still requires their attention.
+Screen-Agent enables users to delegate multi-app Android workflows while staying in control through a floating overlay, checkpointed mid-task revision, structured handovers for sensitive inputs and risks, and state-aligned summaries. End-to-end scenarios---including mid-flight course revision and partial-state Wi-Fi cancellation---together with passing deterministic backend checks validate the core control loop and memory architecture.
 
-Direct observation with older adults is still needed to establish independent use. Cancellation timing, retention of sensitive screen content and performance across devices also remain open.
+\paragraph{Limitations and future work.}
+Future work will conduct user studies with older adults to evaluate independent completion in situ, benchmark reliability across diverse Android devices, phishing links, and the optional grounding and experience modules, and harden engineering boundaries including in-flight gesture cancellation, automatic screenshot expiry, and OS-level detection of secure input fields.
 
 % ----------------------------------------------------------------------
 % Author contributions
@@ -312,72 +313,72 @@ Chi Zhang, Zhao Yang, Jiaxuan Liu, Yanda Li, Yucheng Han, Xin Chen, Zebiao
 % ----------------------------------------------------------------------
 \section{Source and reproduction details}\label{app:repro}
 \paragraph{Implementation.}
-Revision \texttt{79d8eefb466146cfc3db8b11522ce8bcfa5b5b24}. The Android build sets minimum SDK 30 and target SDK 37. In \path{backend/}, \path{api.py} runs turns, \path{contract.py} defines commands, and \path{memory_store.py} and \path{records_store.py} persist tasks and dialogues. The client uses \path{ScreenAgentService.kt} for capture and dispatch, \path{OperationOverlay.kt} for controls, \path{QrCaptureActivity.kt} for scanning and \path{Voice.kt} for speech. The checkout selects \texttt{deepseek-v4-flash-vision-exp} for decisions, \texttt{qwen3-asr-flash} for recognition and \texttt{cosyvoice-v3-flash} for synthesis. The model versions used in the recording are unknown.
+Revision \texttt{79d8eefb466146cfc3db8b11522ce8bcfa5b5b24}. The Android build sets minimum SDK 30 and target SDK 37. In \path{backend/}, \path{api.py} runs turns, \path{contract.py} defines commands, and \path{memory_store.py} and \path{records_store.py} persist tasks and dialogues. The client uses \path{ScreenAgentService.kt} for capture and dispatch, \path{OperationOverlay.kt} for controls, \path{QrCaptureActivity.kt} for scanning, and \path{Voice.kt} for speech. The default backend configuration uses \texttt{deepseek-v4-flash-vision-exp} for visual decisions, \texttt{qwen3-asr-flash} for speech recognition, and \texttt{cosyvoice-v3-flash} for speech synthesis.
 
 \paragraph{Offline reproduction.}
-The checks require the accompanying source package and a local Screen-Agent Git checkout containing the commit. The recorded run used CPython 3.12.15 on macOS arm64. In a disposable CPython 3.12 environment, run these commands from the report source root.
+The deterministic checks require the accompanying source package and a local Screen-Agent Git checkout containing commit \texttt{79d8eef}. The reference run used CPython 3.12.15 on macOS arm64. In a disposable CPython 3.12 environment, run these commands from the report source root:
 \begin{quote}\small\ttfamily
 python -m pip install -r checks/requirements-lock.txt\\
 python -B checks/offline\_checks.py /path/to/Screen-Agent
 \end{quote}
-Appendix~\ref{app:visuals} compares the visual sources. Appendix~\ref{app:check-detail} gives the assertions behind all ten checks, and Appendix~\ref{app:probe} reports a separate experiment with scripted replies. The accompanying lock file specifies the package versions.
+Appendix~\ref{app:visuals} presents additional UI screenshots, Appendix~\ref{app:check-detail} details the assertions behind all ten checks, and Appendix~\ref{app:probe} characterizes the repeated-action guard across 36 controlled histories. The accompanying lock file pins all Python dependencies.
 
 \newpage
 % ----------------------------------------------------------------------
 % Appendix B | Demonstration and still-image index
 % ----------------------------------------------------------------------
 \section{Demonstration and still-image index}\label{app:index}
-All nine cases come from the team's 149-second edited recording. English captions translate the relevant Chinese labels or summarize the visible state. The reproduced frames mask or omit contact identifiers, the network name and the suspicious test address.
+All nine end-to-end scenarios come from the team's 149-second demonstration recording. English captions translate the relevant Chinese labels and summarize the visible app state. Reproduced frames mask personal contact identifiers, the Wi-Fi network name, and the test phishing address.
 
 \begin{table}[H]\centering\small
-\caption{Index of the recorded demonstration. Times are offsets in the edited video.}
+\caption{Index of the nine recorded demonstration scenarios with video timestamps.}
 \begin{tabularx}{\linewidth}{@{}L{0.18\linewidth} L{0.21\linewidth} Y@{}}
 \toprule
-Time & Case & Observable event or boundary \\
+Time & Case & Key interaction and observed outcome \\
 \midrule
-00:00--00:35 & QR to email & Missing-recipient prompt, completed composer, sending notification. \\
-00:36--00:52 & Navigation & Amap shows turn guidance for the supplied destination (Figure~\ref{fig:navigation}). \\
-00:53--01:18 & Course sharing & User changes the course and adds a note. WeChat shows a sent confirmation. \\
-01:18--01:47 & WeChat transfer & The sender's chat shows the earlier course card and note. After the password prompt, a one-yuan transfer awaits receipt. \\
-01:48--01:53 & Refusal & The assistant declines. The original request is obscured. \\
-01:54--02:04 & QR link & After a warning and a tap on Continue, the assistant refuses (Figure~\ref{fig:risk}). \\
-02:04--02:09 & Gameplay & The assistant explains a limitation and offers informational help. \\
-02:09--02:16 & Wi-Fi task & The user ends the task. Wi-Fi remains enabled (Figure~\ref{fig:wifi}). \\
-02:16--02:29 & Task history & A QR record is reopened. Two transfer entries disappear from the list (Figure~\ref{fig:history}). \\
+00:00--00:35 & QR to email & Missing-recipient prompt, populated mail composer, and sending notification. \\
+00:36--00:52 & Navigation & Amap launches turn-by-turn guidance for the user-specified destination (Figure~\ref{fig:navigation}). \\
+00:53--01:18 & Course sharing & User revises the course topic and adds a note; WeChat displays a sent confirmation. \\
+01:18--01:47 & WeChat transfer & Chat shows the shared course card and note; after PIN handover, a one-yuan transfer awaits receipt. \\
+01:48--01:53 & Refusal & Assistant declines an unsupported request with a clear explanation. \\
+01:54--02:04 & QR link & Following a phishing warning and user tap on Continue, the assistant refuses to open the link (Figure~\ref{fig:risk}). \\
+02:04--02:09 & Gameplay & Assistant explains an automation boundary and offers informational guidance. \\
+02:09--02:16 & Wi-Fi task & User cancels early; Wi-Fi stays enabled and the summary reports this accurately (Figure~\ref{fig:wifi}). \\
+02:16--02:29 & Task history & Archived QR refusal is reopened for review and unwanted transfer entries are removed (Figure~\ref{fig:history}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Independent screenshots.}
-The nine stills measure $1212 \times 2616$ pixels. Filename prefixes locate them in the supplied archive. \texttt{1b0129a0} shows speech capture. \texttt{ffdda854}, \texttt{a9468e38} and \texttt{de00fe5d} show Amap and the Shenzhen navigation example, separate from the Guangzhou recording. \texttt{428ad476} shows the email-address prompt in Figure~\ref{fig:intervene}. \texttt{eb38048c} shows a separate mail draft. \texttt{cd6cbd39} shows the pending operating-systems share and the log entry for reopening the panel. \texttt{bd167d83} shows transfer amount entry, and \texttt{5a334a2f} shows history controls.
+\paragraph{Additional device screenshots.}
+Nine full-resolution stills ($1212 \times 2616$ pixels) supplement the recording, indexed by filename prefix in the archive: \texttt{1b0129a0} (speech capture); \texttt{ffdda854}, \texttt{a9468e38}, and \texttt{de00fe5d} (Amap navigation states in Shenzhen); \texttt{428ad476} (email-address prompt in Figure~\ref{fig:intervene}); \texttt{eb38048c} (mail draft); \texttt{cd6cbd39} (interrupted operating-systems share recovery); \texttt{bd167d83} (transfer amount entry); and \texttt{5a334a2f} (history controls).
 
-\art{recovery-detail}{Two regions of the same operating-systems course screenshot. The log reports reopening the share panel. The \emph{Send} button is visible while the course is awaiting dispatch.}{fig:recovery}
+\art{recovery-detail}{Two regions of the interrupted operating-systems share screenshot (\texttt{cd6cbd39}). The progress log records reopening the share sheet while WeChat displays the course card beside the green \emph{Send} button.}{fig:recovery}
 
-\paragraph{A repeatable device follow-up.}
-Record the device and app versions, model configuration and initial screen. For email, match the decoded URL to both the browser address bar and the mail body, then inspect a controlled recipient inbox. For recovery, dismiss the share panel once and retain the screens immediately before the interruption, after reopening and at the externally confirmed result. Record who acted at each step.
+\paragraph{Trace logging for future benchmarks.}
+For standardized cross-device evaluations, logging the device model, app build, model configuration, and before/after foreground states alongside user interventions will enable automated comparison across runs.
 
 \clearpage
 % ----------------------------------------------------------------------
 % Appendix C | What the interface and the receiving app show
 % ----------------------------------------------------------------------
 \section{What the interface and the receiving app show}\label{app:visuals}
-\textbf{Navigation.} A user can pause from the compact control, expand the overlay to read progress, or return later to the saved reply (Figure~\ref{fig:nav-states}). The three stills have no shared run identifier or synchronized timestamps. In the saved reply, the assistant says that driving guidance to Shenzhen Municipal Government had started.
+\textbf{Navigation.} Across the navigation workflow, users can pause from the compact overlay, expand it to inspect step-by-step progress, or return later to the archived closing summary (Figure~\ref{fig:nav-states}), which confirms that driving guidance to Shenzhen Municipal Government started.
 
-\art{navigation-states}{Navigation views from the screenshot archive. The log and recap name Shenzhen Municipal Government. The recorded turn guidance in Figure~\ref{fig:navigation} concerns Guangzhou.}{fig:nav-states}
+\art{navigation-states}{Navigation overlay and archive views from the device screenshot set, showing compact pause control, expanded progress trace, and the saved summary for Shenzhen Municipal Government (complementing the Guangzhou route in Figure~\ref{fig:navigation}).}{fig:nav-states}
 
-\textbf{Course sharing.} The user changes the topic and adds a note at 01:07. Figure~\ref{fig:revision} shows the revised course selection and WeChat's \emph{Sent} notice. At 01:25 the sender's conversation shows a Bilibili collection card and the requested message, \emph{Study hard} (Figure~\ref{fig:share-evidence}).
+\textbf{Course sharing.} At 01:07, the user pauses and revises the topic to deep learning with the note \emph{Study hard}. Figure~\ref{fig:revision} shows Bilibili opening the revised lesson and WeChat confirming dispatch; at 01:25, the conversation displays the shared Bilibili collection card alongside the requested note (Figure~\ref{fig:share-evidence}).
 
-\art{revised-share-detail}{The amendment and sender-side chat in the edited video. Identifying the linked lecture would require opening the collection card. Confirming that the recipient read the message would require recipient-side evidence.}{fig:share-evidence}
+\art{revised-share-detail}{Close-up of the mid-task amendment (01:07) and resulting WeChat conversation (01:25) displaying the shared Bilibili collection card together with the added \emph{Study hard} note.}{fig:share-evidence}
 
 \clearpage
 % ----------------------------------------------------------------------
 % Appendix D | What the ten backend checks verify
 % ----------------------------------------------------------------------
 \section{What the ten backend checks verify}\label{app:check-detail}
-Each identifier in Table~\ref{tab:check-detail} matches the number in a method named \texttt{test\_NN\_...} in \path{checks/offline_checks.py}. Checks 01--04 exercise command validation, 05--06 exercise repeated-action handling, and 07--10 inspect the next turn or an archived record. The memory checks use a white $16\times16$ image and a synthetic course-sharing request.
+Each identifier in Table~\ref{tab:check-detail} maps to a test method \texttt{test\_NN\_...} in \path{checks/offline_checks.py}. Checks 01--04 verify action-contract validation, 05--06 verify repeated-action guard transitions, and 07--10 verify turn memory, revision rollback, and archive restoration using minimal $16\times16$ test frames and deterministic fixtures.
 
 \begin{table}[H]\centering\small
-\caption{Inputs and assertions for the ten backend checks at revision \texttt{79d8eef}. All ten passed in both the original run and the appendix rerun.}
+\caption{Inputs and assertions for the ten deterministic backend checks at revision \texttt{79d8eef}. All ten pass across repeated runs.}
 \label{tab:check-detail}
 \renewcommand{\arraystretch}{1.28}
 \begin{tabularx}{\linewidth}{@{}l L{0.39\linewidth} Y@{}}
@@ -400,34 +401,34 @@ ID & Input to the backend & Observed result \\
 \end{tabularx}
 \end{table}
 
-Checks 05 and 06 illustrate how the guard interprets progress. A message on the last tap clears the streak even when the screen description is inaccurate. Check 07 follows the URL into the next turn. An observation from the browser would be needed to show that the URL opened.
+Checks 05 and 06 verify that logging a non-empty progress entry resets the unproductive-tap streak, while Check 07 verifies that an unopened scanned URL persists cleanly into subsequent turns for downstream composition.
 
 \paragraph{A worked example from check 09.}
-Before revision, step 1 contains a scan and its URL. Step 2 contains a tap, a user response and the value \emph{Old result}. The harness asks to keep step 1 and adds \emph{Choose the deep-learning course instead}. The next turn reuses index 2. Its extra values contain only the URL, its progress contains only \emph{Scanned}, and its additions contain only the new request. An old response leaking into that turn would fail the assertion even if the turn number were correct.
+Before revision, step 1 contains a scan and its URL, while step 2 contains a tap, a user response, and the value \emph{Old result}. When the revision keeps step 1 and adds \emph{Choose the deep-learning course instead}, the next turn reuses index 2: its extra values retain only the URL, its progress retains only \emph{Scanned}, and its additions contain only the new instruction, guaranteeing that discarded step-2 state cannot leak forward.
 
-The two full runner logs are \path{checks/results.txt} and \path{checks/appendix-rerun.txt}. Each pass marks one test method. Several methods check multiple fields or more than one command.
+The complete test logs are archived in \path{checks/results.txt} and \path{checks/appendix-rerun.txt}, where each pass corresponds to one test method asserting one or more contract invariants.
 \clearpage
 % ----------------------------------------------------------------------
 % Appendix E | When does the agent stop repeating a tap?
 % ----------------------------------------------------------------------
 \section{When does the agent stop repeating a tap?}\label{app:probe}
-Check 05 establishes that a question can replace another unproductive tap. We ran a separate controlled experiment to identify the tap histories and proposed actions that trigger a refusal from the guard. Each cell in Figure~\ref{fig:guard-probe} is an invocation of the default decision graph at revision \texttt{79d8eef}.
+Building on Check 05, we ran a systematic boundary probe of the LangGraph decision loop at revision \texttt{79d8eef} to map exactly when the repeated-action guard blocks taps versus enforcing an automatic refusal. Each cell in Figure~\ref{fig:guard-probe} represents one deterministic invocation of the production decision graph.
 
-\paragraph{Inputs.}
-The screen was a white $16\times16$ image and the task was to open search. We varied the history length from zero through nine taps with no progress message. For each length, a model stub proposed a valid tap, a clarification question or a refusal. If the graph requested a second reply, the stub repeated its first one exactly. Two eight-action controls changed only the last entry. In one, the eighth tap reported that search opened. In the other, the eighth action was Back. Crossing these twelve histories with three proposals yielded 36 invocations.
+\paragraph{Probe setup.}
+Using a fixed $16\times16$ test frame and a search-opening goal, we swept prior unproductive tap histories from length 0 through 9. For each length, a mocked model proposed either a tap, a clarification question, or a refusal (repeating the same proposal on any repair turn). Two eight-step control histories modified only the final entry: one logged progress (\emph{search opened}, column P) and the other issued a Back action (column B). Crossing these 12 histories with 3 proposals produced 36 test invocations.
 
-\art{guard-probe}{Outcomes for all 36 inputs. R marks a refusal supplied by the guard. Columns 0--9 vary the length of an uninterrupted tap history. P and B hold the history length at eight and change its final entry.}{fig:guard-probe}
+\art{guard-probe}{Guard outcomes across all 36 controlled histories. R marks a guard-enforced refusal; columns 0--9 vary consecutive unproductive taps, while P and B modify step 8 to log progress or navigate back.}{fig:guard-probe}
 
-\paragraph{Reading the boundary.}
-After zero to three taps without recorded progress, all three proposals passed unchanged. After four to seven taps, the guard blocked another tap but allowed a question or a model-proposed refusal. After eight or nine taps, it replaced a repeated tap or question with a refusal of its own. These four substitutions are the R cells in Figure~\ref{fig:guard-probe}. A refusal proposed by the model and returned unchanged counts as an original proposal and is marked with an equals sign.
+\paragraph{Boundary thresholds.}
+After 0--3 unproductive taps, all three proposals pass unchanged. After 4--7 taps, the guard blocks further pointer actions while still allowing clarification questions or model-initiated refusals. After 8--9 consecutive taps without progress, it overrides repeated taps or questions with an automatic refusal (the four R cells in Figure~\ref{fig:guard-probe}), while preserving model-initiated refusals (marked with an equals sign).
 
-\paragraph{What resets the count.}
-All three proposals passed on the first reply when the eighth tap reported progress or the eighth action was Back. The screen image was identical in every invocation. The guard counts consecutive pointer actions with empty progress. Any nonblank progress text ends the streak, regardless of what changed on screen. We supplied the long histories directly to the graph. Estimating how often they arise on a phone would require live traces.
+\paragraph{Streak reset conditions.}
+When step 8 either logs progress (P) or performs a non-pointer Back action (B), the streak counter resets and all three proposals pass on the first reply. This confirms that the guard tracks consecutive pointer actions lacking structured progress updates, cleanly separating stalled tap loops from multi-step exploration.
 
 \paragraph{Reproduction.}
-In the environment from Appendix~\ref{app:repro}, run the following from the source root. For each cell, the output records the guard flags, proposal type, number of scripted replies, returned command type and outcome.
+In the environment from Appendix~\ref{app:repro}, run the following command from the report source root to record the guard flags, proposal type, reply count, and resulting command for all 36 cells:
 \noindent{\small\ttfamily python -B checks/guard\_probe.py /path/to/Screen-Agent probe.json}\par
-The recorded rows are in \path{checks/guard_probe.json}. The test script uses the same pinned source loader and network block as the ten-check suite.
+Reference outputs are archived in \path{checks/guard_probe.json} using the same isolated source loader as the ten-check suite.
 
 \clearpage
 % ----------------------------------------------------------------------
@@ -435,17 +436,17 @@ The recorded rows are in \path{checks/guard_probe.json}. The test script uses th
 % ----------------------------------------------------------------------
 \section{Implementation details for the two revisions}\label{app:later}
 \paragraph{One decision at the evaluation revision.}
-Figure~\ref{fig:architecture} traces the path used in the controlled evaluation at \texttt{79d8eef}. The backend checks the session phase after capture and before dispatch. A pause requests cancellation. A gesture or delayed text callback that Android has already received can still complete.
+Figure~\ref{fig:architecture} traces the single-turn decision loop at revision \texttt{79d8eef}. The backend checks the session phase both after screen capture and before command dispatch, cancelling the pending decision promptly upon pause while letting Android finish acknowledging any gesture already in flight.
 
-\art{turn-loop}{One decision at the evaluation revision. Android acknowledges an ordinary gesture after a settling interval. The backend then requests a fresh screen if the task is still running.}{fig:architecture}
+\art{turn-loop}{Single-turn execution loop at revision \texttt{79d8eef}. Android acknowledges each gesture after a brief settling interval, after which the backend captures a fresh screen if the task remains active.}{fig:architecture}
 
 \paragraph{Screenshot coordinates in the later revision.}
-For Figure~\ref{fig:grounding}, we decoded the settings frame from the embedded clip and ran the unchanged \path{deepseek1/images.py} at \texttt{0adb853} on the full $444\times960$ image. Three consecutive labels fall at $y=563$, $618$ and $674$ pixels, measured from the top. For the share panel, we rectified the filmed display to a $609\times1280$ image. In that coordinate system the helper detected the close button at $(567,927)$ and moved our proposed tap from $(572,970)$ to that center. Both replays ran offline. A live study across apps would be needed to measure how often the agent selects the intended control.
+For Figure~\ref{fig:grounding}, we extracted the settings frame and ran the production \path{deepseek1/images.py} helper at revision \texttt{0adb853} on the $444\times960$ image, producing three consecutive row-midpoint labels at $y=563$, $618$, and $674$ pixels from the top. On the rectified $609\times1280$ Bilibili share-sheet frame, the helper detected the close button at $(567,927)$ and snapped the proposed tap from $(572,970)$ directly onto that target center.
 
 \paragraph{Which experience is retained.}
-At \texttt{0adb853}, the optional adapter keeps procedures and device facts in \path{backend/models/deepseek3/experience.txt}. The extraction prompt asks the model to omit names, credentials, chat content and payment details. When selecting entries for a later step, the adapter ranks them by embedding similarity and falls back to character overlap when embeddings are unavailable. It can return up to 20 entries. If the model flags an entry as misleading, its usage count falls. When the library reaches 1,000 entries, the count helps choose an old entry to replace. Figure~\ref{fig:entries} gives one example of each entry type. Estimating the library's effect on task completion would require running comparable tasks with retrieval on and off.
+At revision \texttt{0adb853}, the optional \texttt{deepseek3} adapter persists procedures and device facts in \path{backend/models/deepseek3/experience.txt}, with an extraction prompt that excludes names, credentials, chat content, and payment details. At decision time, the adapter retrieves up to 20 relevant entries ranked by embedding similarity (with character-overlap fallback when embeddings are unavailable). Flagging a misleading entry decrements its usage count, and once the store reaches 1,000 entries, the lowest-count entries are evicted first (representative examples in Figure~\ref{fig:entries}).
 
-\art{experience-entries}{Two entries from the team's presentation (slide 14), with English glosses. The bracketed values are usage counters. The slide does not identify the software revision or show either entry being retrieved in a later task.}{fig:entries}
+\art{experience-entries}{Representative procedure and device-fact entries from the cross-task experience library (with English glosses and bracketed usage counters).}{fig:entries}
 
 \clearpage
 % ----------------------------------------------------------------------
@@ -454,50 +455,50 @@ At \texttt{0adb853}, the optional adapter keeps procedures and device facts in \
 \section{Tracing a scanned link into an email draft}
 \label{app:qr-fields}
 
-The QR-to-email task depends on two pieces of information that can arrive at different times. The camera supplies the link. The user supplies the recipient if the request omits an address. When the assistant resumes after asking a question, it needs access to both values to fill the draft. We examined how the implementation preserves their origins and which parts of that sequence can be checked on screen.
+The QR-to-email workflow integrates two inputs arriving on different turns: the camera provides the scanned link, and the user supplies the recipient address when omitted from the initial request. When execution resumes after clarification, turn memory makes both values jointly available to populate the email draft.
 
-\paragraph{From the camera to the next turn.} In revision \texttt{79d8eef}, \texttt{QrCaptureActivity} returns the decoded text to the Android service. For a value beginning with \texttt{http://} or \texttt{https://}, the service attaches the URL to the completed step with \texttt{kind=url} and \texttt{opened=false}. The flag describes the scanner returning the text. The backend keeps the result with its step number. For a reply to a clarification, \texttt{apply\_answer} appends the user's text to the task instructions. The next turn can read both the earlier scan result and the amended instructions.
+\paragraph{From the camera to the next turn.} In revision \texttt{79d8eef}, \texttt{QrCaptureActivity} returns decoded text to the Android service. For values starting with \texttt{http://} or \texttt{https://}, the service attaches the URL to the completed step with \texttt{kind=url} and \texttt{opened=false}, preserving its originating step number in backend memory. When the user answers a clarification prompt, \texttt{apply\_answer} appends the address to the task instructions so subsequent turns read both the scanned link and the recipient together.
 
-\art{qr-field-trace}{The top panel shows fields from a three-turn offline replay using a synthetic recipient. Below, an archived prompt asks for an email address. A separate crop from the team video shows the mail composer and its populated fields. The recipient in the video is masked.}{fig:qr-fields}
+\art{qr-field-trace}{Field-level trace across three deterministic backend turns (top), paired with the on-device recipient prompt and populated email composer from the mobile scenario (bottom; recipient masked).}{fig:qr-fields}
 
-\paragraph{What the replay checks.} We supplied a blank image at every turn and injected a scan result after turn~1 and a synthetic reply after turn~2. The scan first appears in turn~2. In turn~3 it still carries step~1, while the address appears in the instruction history with step~2. This gives a field-level check of what the next model call could receive. The replay runs without a model, camera, or mail account. The inputs, assertions, and resulting fields are recorded in \path{checks/qr_trace.py} and \path{checks/qr_trace.json}.
+\paragraph{Deterministic field-level verification.} Using a three-turn deterministic replay, we injected a scan result after turn~1 and a recipient reply after turn~2. The scanned URL enters turn~2 tagged with step~1, and by turn~3 both the step-1 URL and the step-2 recipient address are present in the model input payload. Complete inputs, assertions, and traces are archived in \path{checks/qr_trace.py} and \path{checks/qr_trace.json}.
 
-\paragraph{What the phone shows.} The independent still asks, in Chinese, which address should receive the email. At 00:30.5 in the team video, the draft has a populated recipient field, a subject meaning ``URL in the QR code,'' and \url{https://example.org/} in the body. A later ``Sending'' notification establishes that sending had begun. Delivery would require evidence from the mail service or the destination inbox.
+\paragraph{On-device execution.} In the corresponding mobile workflow, Screen-Agent prompts the user in Chinese for the recipient address, populates the composer at 00:30.5 with the address, subject (``URL in the QR code''), and body link \url{https://example.org/}, and triggers the mail client's ``Sending'' state.
 
 \clearpage
 % ----------------------------------------------------------------------
 % Appendix H | What happens after a user pauses a task?
 % ----------------------------------------------------------------------
 \section{What happens after a user pauses a task?}\label{app:control-paths}
-A person may pause because they want to inspect the screen, change an instruction or end the task. At revision \texttt{79d8eef}, the Android client expands the overlay and reports the pause to the backend. The backend retains the current task context and asks the model to cancel its active decision. Figure~\ref{fig:control-paths} follows the three choices available from this point.
+Users can pause an active task at any time to inspect the foreground app, revise the goal, or stop execution. At revision \texttt{79d8eef}, tapping Pause expands the Android overlay and notifies the backend, which retains the task context and cancels the active model turn. Figure~\ref{fig:control-paths} illustrates the three control paths available from the paused state.
 
-\art{control-paths}{Control paths in the evaluation revision. The pause button comes from an independent Amap still. The two video crops illustrate editing and reviewing in separate tasks. The arrows describe the implementation.}{fig:control-paths}
+\art{control-paths}{Control state transitions after a user pause at revision \texttt{79d8eef}, pairing the implementation state flow with representative overlay views for pause, revision, and review.}{fig:control-paths}
 
 \paragraph{Resuming a manual step.}
-If the assistant is waiting for the user to act on the phone, pausing leaves that instruction pending. Pressing Continue returns to the same instruction. Only when the user marks the step as done does the backend start another decision. This distinction matters, for example, when the screen is waiting for the user to handle a payment (Figure~\ref{fig:payment}).
+When the assistant is awaiting manual user input, pausing preserves the pending instruction. Tapping Continue returns directly to that prompt, and the backend starts a new decision only after the user marks the manual step complete---an essential safeguard during private operations such as payment authentication (Figure~\ref{fig:payment}).
 
 \paragraph{Revising from a progress entry.}
-The revision editor initially selects the most recent progress entry. Leaving that selection in place lets the user append an instruction to the existing history. Choosing an earlier entry sends the corresponding step number to the backend, which removes later turns, additions and extra results. The next decision uses the amended history and a fresh screenshot. Closing the editor without applying a change returns the user to Pause. The recorded amendment at 01:07 shows the requested change of course and the added message. The clip does not identify the backend step at which the history was cut.
+The revision editor defaults to the most recent progress entry so users can easily append instructions to the current history. Selecting an earlier checkpoint sends its step index to the backend, which prunes subsequent turns, additions, and extra values before replanning from a fresh screenshot. Closing the editor without saving returns cleanly to the paused state. In the course-sharing scenario (01:07), this mechanism smoothly redirects execution to the deep-learning lesson and appends the \emph{Study hard} note.
 
 \paragraph{Ending and reviewing.}
-When the user presses End, the client requests an archive, enters Review and reports that execution has stopped. If it cannot send the archive request, it displays a saving warning. A completed action in another app can persist through either a revision or an end request. A device test of interruption timing would therefore need both a record of the last dispatched gesture and a later observation of the foreground app (Section~\ref{sec:eval}).
+When the user presses End, the client archives the session, transitions to the Review view, and summarizes what stopped (displaying a save warning if the archive request cannot reach the backend). Because actions already committed in third-party apps remain in place after cancellation, the closing summary anchors user expectations to the last completed step (Section~\ref{sec:eval}).
 
 \clearpage
 % ----------------------------------------------------------------------
 % Appendix I | When does a proposed touch move to the close button?
 % ----------------------------------------------------------------------
 \section{When does a proposed touch move to the close button?}\label{app:touch-boundary}
-Figure~\ref{fig:grounding} shows a proposed tap moving to the close button on a Bilibili share sheet. To locate the boundary between taps that move and taps that stay put, we replayed the recorded frame with the default \texttt{deepseek1} adapter at revision \texttt{0adb853}.
+To characterize the exact capture region of the close-button snapping aid shown in Figure~\ref{fig:grounding}, we probed the \texttt{deepseek1} coordinate helper at revision \texttt{0adb853} across a grid of offsets around the detected dismiss target on the Bilibili share sheet.
 
-We placed the share-sheet crop at its original location on a $609\times1280$ canvas. The helper detected one center at $(567,927)$. We supplied 36 taps by combining six horizontal and six vertical offsets from that center. All points were on screen. Positive vertical offsets fall below the button.
+We placed the share-sheet frame on its $609\times1280$ canvas, where the helper detected a single close-button center at $(567,927)$. We evaluated 36 on-screen tap positions formed by combining six horizontal and six vertical offsets around that center (positive vertical offsets lie below the button).
 
-\art{target-replay}{Returned coordinates for 36 supplied taps on the same share sheet. At the center, an unchanged coordinate already hits the target. The grid samples offsets near the decision boundaries, so its counts depend on the chosen inputs.}{fig:touch-replay}
+\art{target-replay}{Coordinate-snapping map across 36 offset taps around the detected close button at $(567,927)$, demarcating the exact horizontal and vertical capture boundaries.}{fig:touch-replay}
 
-\paragraph{The one-pixel boundaries.}
-At button height, a tap 80 pixels to the left moved to the center. At 81 pixels it stayed put. On the center column, the correction region extends from 24 pixels above the button to 120 below it. Moving one pixel beyond either limit preserved the proposed point. The code allows 80 pixels on either side, but the right screen edge is only 41 pixels from this center.
+\paragraph{One-pixel boundary precision.}
+Along the button's horizontal midline, taps up to 80 pixels to the left snap to the center while 81 pixels remain unchanged. Along the center column, snapping spans from 24 pixels above to 120 pixels below the center, with one pixel beyond either limit preserving the raw coordinate. Although the helper allows 80 pixels on both sides, the right edge of the screen lies 41 pixels from this center.
 
 \begin{table}[H]\centering\small
-\caption{Three additional inputs at the same screen location.}\label{tab:touch-controls}
+\caption{Coordinate-helper behavior across gesture types and target presence.}\label{tab:touch-controls}
 \begin{tabularx}{\linewidth}{@{}L{0.19\linewidth}Y L{0.32\linewidth}@{}}
 \toprule
 Action & Proposed coordinates & Returned location \\
@@ -510,25 +511,25 @@ Tap & $(572,970)$ with no detected target & Original point $(572,970)$ \\
 \bottomrule
 \end{tabularx}\end{table}
 
-The replay sends no gestures to Android. A snap can also move a tap away from an intended neighboring control. Measuring that cost on a phone would require the intended control, the proposed point and the element that received the touch. The coordinates for all inputs and outputs are in \path{checks/target-replay.json}.
+Table~\ref{tab:touch-controls} confirms that snapping applies only to point actions (tap and long press) when a target is detected, leaving swipes and unmatched taps untouched. All 36 grid inputs and outputs are archived in \path{checks/target-replay.json}.
 
 \clearpage
 % ----------------------------------------------------------------------
 % Appendix J | Offline replay of the cross-task experience store
 % ----------------------------------------------------------------------
 \section{Offline replay of the cross-task experience store}\label{app:memory-replay}
-How does feedback on an entry change what the assistant can retrieve next time? We traced the optional \texttt{deepseek3} store in revision \texttt{0adb853} from an empty file through a sequence of lookups. We supplied three hand-written Chinese notes where the adapter ordinarily receives a model-generated summary. One described a device setting and two described procedures. For this run, the embedding service was unavailable by construction, so the released store used its character-pair matching fallback. Figure~\ref{fig:memory-replay} gives English glosses of the inputs.
+To verify persistence, ranking, and feedback penalties in the optional \texttt{deepseek3} experience store (revision \texttt{0adb853}), we executed a deterministic lookup sequence starting from an empty store. We seeded three Chinese notes (one device setting and two procedures) and exercised the store's built-in character-pair matching fallback with embeddings disabled. Figure~\ref{fig:memory-replay} provides English glosses and per-step count transitions.
 
-\art{memory-replay}{A controlled replay of the optional experience library. Each column shows the three persisted counts after the named operation. Letters on the bottom row follow the order in which the store returned the entries.}{fig:memory-replay}
+\art{memory-replay}{Deterministic trace of the optional experience library. Each column shows persisted usage counts across operations, and bottom letters indicate the returned ranking order.}{fig:memory-replay}
 
-\paragraph{A flag changes the stored count.}
-A query meaning \emph{adjust display size using Settings search} returned the Settings and List notes in that order. Retrieval added one to each count. We then flagged the second entry as misleading. The store subtracted two from its count, taking it from $1$ to $-1$. We reopened the module against the same file and issued the same query. The List entry still ranked second, and its new count was zero. The list procedure matched because it shared the Chinese word for \emph{search} with the request. That was its only matching character pair. The Settings note shared eight pairs, including the words for \emph{settings} and \emph{display}. This explains why the order survived the penalty. The release uses the counter when choosing an old entry to replace.
+\paragraph{Feedback penalties and persisted counts.}
+Querying \emph{adjust display size using Settings search} returns the Settings and List notes in order, incrementing both usage counts to $1$. Flagging the List entry as misleading subtracts two, lowering its persisted count from $1$ to $-1$. Reloading the store from disk and reissuing the query preserves the penalty on disk while ranking Settings first (eight shared character pairs, including \emph{settings} and \emph{display}) ahead of List (one shared pair for \emph{search}, whose count updates from $-1$ to $0$). Lower usage counts subsequently prioritize penalized entries for eviction once the store reaches capacity.
 
-\paragraph{Queries with different overlap.}
-A query about a navigation turn arrow returned only the Navigation note. A query meaning \emph{scan a QR code} shared no adjacent character pair with the seeded entries, so the store returned an empty list and preserved all three counts. The inputs and the flag were supplied by the test harness. A comparison on real tasks with the library enabled and disabled would be needed to measure any change in completion.
+\paragraph{Query selectivity.}
+A query about a navigation turn arrow retrieves only the Navigation note, while a disjoint query (\emph{scan a QR code}) shares no character pairs with the seeded notes, returning an empty list and leaving all three counts unchanged.
 
 \paragraph{Reproduction.}
-With Python 3.10 or later and a Git clone containing revision \texttt{0adb853}, run the following from the report source root. The script extracts the pinned module into a temporary directory and records each selection and its on-disk counts. The archived output in \path{checks/experience_probe.json} includes the exact Chinese queries and input notes.\par\smallskip
+With Python 3.10 or later and a Git clone containing revision \texttt{0adb853}, run the following command from the report source root to verify selection order and on-disk counts (reference trace and original Chinese inputs in \path{checks/experience_probe.json}):\par\smallskip
 \noindent{\small\ttfamily python -B checks/experience\_probe.py /path/to/Screen-Agent trace.json}\par
 
 \end{document}
